@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistem Pengolahan Nilai & Rapor Siswa — Bug Hunter Challenge #3 (Versi Contoh)">
+    <title>Portal Nilai & Rapor Siswa — Versi Contoh & Panduan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ============ CHALLENGE BANNER (top) ============ -->
+    <div class="challenge-banner" id="challengeBanner">
+        <div class="banner-inner">
+            <div class="banner-left">
+                <span class="banner-icon">🐛</span>
+                <div class="banner-text">
+                    <strong>BUG HUNTER CHALLENGE #3 — KASUS PORTAL NILAI & RAPOR</strong>
+                    <span>Politeknik Astra × SMK Yappenda</span>
+                </div>
+            </div>
+            <div class="banner-right">
+                <span class="bugs-found" id="bugsFoundLabel">Bug ditemukan: <strong id="bugsFoundCount">0</strong> / 5</span>
+                <button class="btn-bug-list" id="btnBugList" title="Lihat daftar bug & panduan">📋 Checklist & Panduan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ BUG CHECKLIST PANEL ============ -->
+    <div class="bug-panel-overlay hidden" id="bugPanelOverlay"></div>
+    <aside class="bug-panel hidden" id="bugPanel">
+        <div class="bug-panel-header">
+            <h3>📋 Checklist & Kunci Jawaban</h3>
+            <button class="btn-close-panel" id="btnClosePanel">✕</button>
+        </div>
+        <p class="bug-panel-desc">
+            Sistem Pengolahan Nilai ini memiliki <strong>5 bug tersembunyi</strong>. 
+            Gunakan checklist di bawah atau buka kunci jawaban sebagai panduan dosen/guru!
+        </p>
+
+        <div class="bug-items">
+            <label class="bug-item" data-bug="1">
+                <input type="checkbox" class="bug-check" data-bug="1">
+                <div class="bug-item-content">
+                    <span class="bug-num">Bug #1: Penggabungan String Nilai</span>
+                    <span class="bug-hint">💡 Coba input nilai Tugas: 80 dan UTS: 90. Perhatikan hasil penjumlahannya, apakah jadi 170 atau "8090"?</span>
+                </div>
+            </label>
+            <label class="bug-item" data-bug="2">
+                <input type="checkbox" class="bug-check" data-bug="2">
+                <div class="bug-item-content">
+                    <span class="bug-num">Bug #2: Bobot Nilai Akhir (> 100%)</span>
+                    <span class="bug-hint">💡 Coba masukkan semua nilai 100. Kenapa Nilai Akhir malah jadi 130? Perhatikan bobot persentasenya...</span>
+                </div>
+            </label>
+            <label class="bug-item" data-bug="3">
+                <input type="checkbox" class="bug-check" data-bug="3">
+                <div class="bug-item-content">
+                    <span class="bug-num">Bug #3: Kelulusan KKM 75</span>
+                    <span class="bug-hint">💡 KKM adalah 75. Coba masukkan nilai akhir persis 75. Mengapa statusnya malah "REMEDIAL / TIDAK LULUS"?</span>
+                </div>
+            </label>
+            <label class="bug-item" data-bug="4">
+                <input type="checkbox" class="bug-check" data-bug="4">
+                <div class="bug-item-content">
+                    <span class="bug-num">Bug #4: Hapus Mata Pelajaran</span>
+                    <span class="bug-hint">💡 Tambahkan 3 mata pelajaran. Lalu coba hapus mapel baris ke-2 atau ke-3 pada tabel...</span>
+                </div>
+            </label>
+            <label class="bug-item" data-bug="5">
+                <input type="checkbox" class="bug-check" data-bug="5">
+                <div class="bug-item-content">
+                    <span class="bug-num">Bug #5: Pencarian Mapel (Case-Sensitive)</span>
+                    <span class="bug-hint">💡 Coba cari mata pelajaran dengan huruf kecil semua (contoh: "matematika"). Apakah datanya ketemu?</span>
+                </div>
+            </label>
+        </div>
+
+        <!-- Answer / Guide Section -->
+        <div class="bug-answer-section">
+            <button class="btn-show-answers" id="btnShowAnswers">🔍 Lihat Kunci Jawaban & Penjelasan</button>
+            <div class="bug-answers hidden" id="bugAnswers">
+                <div class="answer-item">
+                    <h4>🐛 Bug #1 — Nilai Input Dibaca Sebagai String (Penggabungan Teks)</h4>
+                    <p><strong>Lokasi:</strong> <code>script.js</code> — fungsi <code>tambahNilai()</code></p>
+                    <p><strong>Masalah:</strong> Input dari HTML `<input>` menghasilkan String. Jika tidak di-parse dengan <code>parseFloat()</code>, operasi <code>tugas + uts</code> menggabungkan teks (concat) bukannya penjumlahan matematika.</p>
+                    <div class="code-fix">
+                        <div class="line-bad">❌ let tugas = dom.inputTugas.value;</div>
+                        <div class="line-good">✅ let tugas = <span class="hl-good">parseFloat(dom.inputTugas.value) || 0</span>;</div>
+                    </div>
+                </div>
+                <div class="answer-item">
+                    <h4>🐛 Bug #2 — Rumus Bobot UAS Terlalu Besar (70% Alih-alih 40%)</h4>
+                    <p><strong>Lokasi:</strong> <code>script.js</code> — fungsi <code>hitungNilaiAkhir()</code></p>
+                    <p><strong>Masalah:</strong> Bobot UAS dikalikan <code>0.7</code> (70%), padahal seharusnya <code>0.4</code> (40%), sehingga total bobot komponen menjadi 130%.</p>
+                    <div class="code-fix">
+                        <div class="line-bad">❌ (uas * <span class="hl-bad">0.7</span>)</div>
+                        <div class="line-good">✅ (uas * <span class="hl-good">0.4</span>)</div>
+                    </div>
+                </div>
+                <div class="answer-item">
+                    <h4>🐛 Bug #3 — Kondisi KKM Menggunakan `>` Alih-alih `>=`</h4>
+                    <p><strong>Lokasi:</strong> <code>script.js</code> — fungsi <code>cekStatusLulus()</code></p>
+                    <p><strong>Masalah:</strong> Siswa yang mendapat nilai persis KKM (75) dianggap tidak lulus karena kondisinya `nilai > 75` bukannya `nilai >= 75`.</p>
+                    <div class="code-fix">
+                        <div class="line-bad">❌ if (nilaiAkhir <span class="hl-bad">> 75</span>) return "LULUS";</div>
+                        <div class="line-good">✅ if (nilaiAkhir <span class="hl-good">>= 75</span>) return "LULUS";</div>
+                    </div>
+                </div>
+                <div class="answer-item">
+                    <h4>🐛 Bug #4 — Hapus Mapel Selalu Menghapus Index 0</h4>
+                    <p><strong>Lokasi:</strong> <code>script.js</code> — fungsi <code>hapusMapel()</code></p>
+                    <p><strong>Masalah:</strong> <code>daftarNilai.splice(0, 1)</code> selalu menghapus mata pelajaran pada baris pertama.</p>
+                    <div class="code-fix">
+                        <div class="line-bad">❌ daftarNilai.splice(<span class="hl-bad">0</span>, 1);</div>
+                        <div class="line-good">✅ daftarNilai.splice(<span class="hl-good">index</span>, 1);</div>
+                    </div>
+                </div>
+                <div class="answer-item">
+                    <h4>🐛 Bug #5 — Fitur Filter Search Case-Sensitive (Huruf Besar/Kecil)</h4>
+                    <p><strong>Lokasi:</strong> <code>script.js</code> — fungsi <code>renderTabelNilai()</code></p>
+                    <p><strong>Masalah:</strong> Filter mapel menggunakan <code>mapel.includes(keyword)</code> tanpa memanggil <code>toLowerCase()</code> pada kedua string.</p>
+                    <div class="code-fix">
+                        <div class="line-bad">❌ item.mapel.<span class="hl-bad">includes(keyword)</span></div>
+                        <div class="line-good">✅ item.mapel.<span class="hl-good">toLowerCase().includes(keyword.toLowerCase())</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ============ MAIN APP ============ -->
+    <div class="app">
+        <!-- LEFT: Form Input & Daftar Nilai -->
+        <section class="catalog-section">
+            <div class="catalog-header">
+                <div class="catalog-title-group">
+                    <h1 class="app-title">📊 Portal Nilai & Rapor Siswa</h1>
+                    <span class="app-subtitle">SMK Yappenda × Politeknik Astra</span>
+                </div>
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Cari mata pelajaran...">
+                </div>
+            </div>
+
+            <!-- Form Input Nilai Baru -->
+            <div class="grade-form-card">
+                <h3 class="form-card-title">📝 Input Nilai Mata Pelajaran</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nama Mata Pelajaran</label>
+                        <input type="text" id="inputMapel" placeholder="Contoh: Pemrograman Web">
+                    </div>
+                    <div class="form-group">
+                        <label>Nilai Tugas (20%)</label>
+                        <input type="number" id="inputTugas" placeholder="0-100" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Nilai UTS (30%)</label>
+                        <input type="number" id="inputUTS" placeholder="0-100" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Nilai UAS (40%)</label>
+                        <input type="number" id="inputUAS" placeholder="0-100" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Nilai Absensi (10%)</label>
+                        <input type="number" id="inputAbsen" placeholder="0-100" min="0" max="100">
+                    </div>
+                    <div class="form-group btn-group">
+                        <button class="btn-add-grade" id="btnTambahNilai">+ Simpan Nilai</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Daftar Nilai -->
+            <div class="table-container">
+                <table class="grade-table">
+                    <thead>
+                        <tr>
+                            <th>Mata Pelajaran</th>
+                            <th>Tugas</th>
+                            <th>UTS</th>
+                            <th>UAS</th>
+                            <th>Absen</th>
+                            <th>Nilai Akhir</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gradeTableBody">
+                        <!-- Table rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RIGHT: Ringkasan Rapor & Statistik -->
+        <section class="cart-section">
+            <div class="cart-header">
+                <h2 class="cart-title">🎓 Ringkasan Rapor</h2>
+                <span class="borrow-count" id="mapelCountBadge">0 Mapel</span>
+            </div>
+
+            <!-- Student Profile -->
+            <div class="member-card">
+                <div class="member-avatar">👨‍🎓</div>
+                <div class="member-info">
+                    <strong>Budi Santoso</strong>
+                    <span>NIS: 20261042 • XI Rekayasa Perangkat Lunak</span>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-widgets">
+                <div class="widget-box">
+                    <span class="widget-label">Rata-Rata Nilai</span>
+                    <span class="widget-value" id="avgGradeValue">0.0</span>
+                </div>
+                <div class="widget-box">
+                    <span class="widget-label">Predikat Kelulusan</span>
+                    <span class="widget-badge" id="statusBadge">—</span>
+                </div>
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>KKM Minimum</span>
+                    <span class="summary-value">75.0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Total Mata Pelajaran</span>
+                    <span class="summary-value" id="totalMapelCount">0</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>STATUS RAPOR</span>
+                    <span class="summary-value total-value" id="overallStatusText">—</span>
+                </div>
+
+                <button class="btn-pay" id="btnCetakRapor" disabled>📜 Cetak Transkrip Rapor</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- ============ MODAL RAPOR SISWA ============ -->
+    <div class="modal-overlay hidden" id="reportOverlay">
+        <div class="receipt-modal">
+            <div class="receipt-content" id="reportContent">
+                <!-- Report generated by JS -->
+            </div>
+            <div class="receipt-actions">
+                <button class="btn-new-transaction" id="btnSelesaiRapor">✅ Selesai</button>
+                <button class="btn-close-receipt" id="btnCloseReport">✕ Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast">
+        <span id="toastIcon">✅</span>
+        <span id="toastText"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
